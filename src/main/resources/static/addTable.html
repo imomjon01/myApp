@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Yangi stol qo'shish</title>
+    <style>
+        :root{
+            --bg:#f6f7fb;
+            --card:#ffffff;
+            --accent:#0b74de;
+            --muted:#6b7280;
+        }
+        body{ margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+            background:var(--bg); color:#111827; }
+        header{ background:linear-gradient(90deg,var(--accent),#3aa0ff); color:white;
+            padding:18px; text-align:center; }
+        header h1{ margin:0; font-size:20px; }
+        .container{ max-width:600px; margin:20px auto; padding:16px; }
+
+        .formBox{ background:white; padding:16px; border-radius:12px; box-shadow:0 1px 4px rgba(0,0,0,0.05); }
+        .formBox label{ display:block; margin-bottom:6px; font-weight:600; }
+        .formBox input{ width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:12px; }
+        .formBox button{ background:var(--accent); color:white; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:600; margin-right:8px; }
+        .formBox button:hover{ opacity:0.9; }
+        .backBtn{ background:#6b7280; }
+        .backBtn:hover{ opacity:0.9; }
+        #formStatus{ margin-top:12px; padding:8px; border-radius:6px; }
+    </style>
+</head>
+<body>
+<header>
+    <h1>Yangi stol qo'shish</h1>
+</header>
+
+<main class="container">
+    <section class="formBox">
+        <form id="tableForm">
+            <label for="tableName">Stol nomi</label>
+            <input type="text" id="tableName" name="name" placeholder="Masalan: Stol-1" required />
+
+            <label for="capacity">Necha kishilik</label>
+            <input type="number" id="capacity" name="capacity" min="1" placeholder="Masalan: 4" required />
+
+            <button type="submit">Qo'shish</button>
+            <button type="button" class="backBtn" onclick="goBack()">Orqaga</button>
+        </form>
+        <div id="formStatus"></div>
+    </section>
+</main>
+
+<script>
+    const TABLE_URL = '/api/v1/admin/table';
+    const form = document.getElementById('tableForm');
+    const formStatus = document.getElementById('formStatus');
+
+    // Sahifa yuklanganda avtorizatsiyani tekshirish
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!checkAuth()) {
+            return;
+        }
+    });
+
+    function getToken() {
+        return localStorage.getItem('token');
+    }
+
+    function checkAuth() {
+        const token = getToken();
+        if (!token) {
+            window.location.href = 'login.html';
+            return false;
+        }
+        return true;
+    }
+
+    // Orqaga qaytish funksiyasi - table.html ga o'tadi
+    function goBack() {
+        window.location.href = 'table.html';
+    }
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!checkAuth()) return;
+
+        // Yuborish tugmasini vaqtincha o'chirib qo'yish
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.textContent;
+        submitBtn.textContent = 'Yuborilmoqda...';
+        submitBtn.disabled = true;
+
+        formStatus.innerHTML = '<div style="color:blue;">Yuborilmoqda...</div>';
+
+        const payload = {
+            name: document.getElementById('tableName').value.trim(),
+            capacity: parseInt(document.getElementById('capacity').value)
+        };
+
+        // Ma'lumotlarni tekshirish
+        if (!payload.name || payload.capacity < 1) {
+            formStatus.innerHTML = '<div style="color:red;">Iltimos, barcha maydonlarni to\'ldiring</div>';
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+            return;
+        }
+
+        try {
+            const token = getToken();
+            const resp = await fetch(TABLE_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `${token}`
+                },
+                body: JSON.stringify(payload)
+            });
+
+            if (resp.status === 403) {
+                formStatus.innerHTML = '<div style="color:red;">Ruxsat yo\'q. Qaytadan kiring.</div>';
+                setTimeout(() => window.location.href = 'login.html', 1500);
+                return;
+            }
+
+            if (!resp.ok) {
+                const errorData = await resp.json().catch(() => null);
+                const errorMessage = errorData?.message || `Xatolik: ${resp.status}`;
+                formStatus.innerHTML = `<div style="color:red;">${errorMessage}</div>`;
+                return;
+            }
+
+            formStatus.innerHTML = '<div style="color:green;">Stol muvaffaqiyatli qo\'shildi!</div>';
+            form.reset();
+
+            // 1.5 soniyadan so'ng table.html ga o'tish
+            setTimeout(() => {
+                window.location.href = 'table.html';
+            }, 1500);
+
+        } catch (err) {
+            formStatus.innerHTML = `<div style="color:red;">Tarmoq xatosi: ${err.message}</div>`;
+        } finally {
+            // Tugmani qayta faollashtirish
+            submitBtn.textContent = originalText;
+            submitBtn.disabled = false;
+        }
+    });
+</script>
+</body>
+</html>

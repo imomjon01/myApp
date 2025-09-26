@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Stol Tanlash - Assistant</title>
+    <style>
+        :root {
+            --bg: #f6f7fb;
+            --card: #ffffff;
+            --accent: #0b74de;
+            --muted: #6b7280;
+            --danger: #ef4444;
+            --success: #10b981;
+            --warning: #f59e0b;
+        }
+
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+            background: var(--bg);
+            color: #111827;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        header {
+            background: linear-gradient(90deg, var(--accent), #3aa0ff);
+            color: white;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .user-details {
+            text-align: right;
+        }
+
+        .user-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .user-phone {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        header p {
+            margin: 4px 0 0;
+            font-size: 14px;
+        }
+
+        .layout {
+            flex: 1;
+            display: flex;
+            min-height: 0;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px;
+            background: #fff;
+            border-right: 1px solid #e5e7eb;
+            padding: 20px 16px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .sidebar h3 {
+            margin: 0 0 12px;
+            font-size: 16px;
+            color: #374151;
+        }
+
+        .sidebar button {
+            display: block;
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .sidebar button:hover {
+            background: #0a66c2;
+        }
+
+        .sidebar button.active {
+            background: #0a66c2;
+        }
+
+        /* Content */
+        .container {
+            flex: 1;
+            overflow: auto;
+            padding: 20px 24px;
+        }
+
+        .controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .search {
+            flex: 1;
+            padding: 10px 12px;
+            border-radius: 10px;
+            border: 1px solid #e6e9ef;
+            background: white;
+            font-size: 15px;
+        }
+
+        .refreshBtn {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: none;
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .refreshBtn:hover {
+            background: #0a66c2;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+
+        .table-card {
+            background: var(--card);
+            padding: 14px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(16, 24, 40, 0.08);
+            position: relative;
+            transition: transform 0.15s;
+            cursor: pointer;
+            text-align: center;
+            border: 2px solid transparent;
+        }
+
+        .table-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .table-card h3 {
+            margin: 8px 0 0;
+            font-size: 16px;
+        }
+
+        .table-card p {
+            margin: 4px 0 0;
+            font-size: 14px;
+            color: var(--muted);
+        }
+
+        /* Status bo'yicha ranglar */
+        .table-card.empty {
+            border-color: var(--success);
+        }
+
+        .table-card.occupied {
+            border-color: var(--danger);
+        }
+
+        .table-card.reserved {
+            border-color: var(--warning);
+        }
+
+        .status-badge {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            color: white;
+        }
+
+        .status-empty {
+            background: var(--success);
+        }
+
+        .status-occupied {
+            background: var(--danger);
+        }
+
+        .status-reserved {
+            background: var(--warning);
+        }
+
+        .table-card.disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .back-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .back-btn:hover {
+            background: #0a66c2;
+            transform: scale(1.1);
+        }
+
+        #status {
+            margin-bottom: 10px;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            margin-top: 30px;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div>
+        <h1>Assistant - Stol Tanlash</h1>
+        <p>Buyurtma berish uchun stolni tanlang</p>
+    </div>
+    <div class="user-info">
+        <div class="user-details">
+            <div class="user-name" id="userName">Foydalanuvchi</div>
+            <div class="user-phone" id="userPhone">Telefon raqam</div>
+        </div>
+        <button class="logout-btn" onclick="logout()">Chiqish</button>
+    </div>
+</header>
+
+<div class="layout">
+    <div class="sidebar">
+        <h3>Boshqaruv</h3>
+        <button onclick="goToMenu()">Menu</button>
+        <button onclick="goToTable()">Stoller</button>
+        <button onclick="goToAssistant()" class="active">Assistant</button>
+    </div>
+
+    <main class="container">
+        <div class="controls">
+            <input id="search" class="search" placeholder="Stol nomi bo'yicha qidirish..."/>
+            <button id="refresh" class="refreshBtn">Yangilash</button>
+        </div>
+
+        <div id="status"></div>
+        <section id="tablesGrid" class="grid"></section>
+        <div id="emptyMessage" class="empty" style="display:none;">Hech qanday stol topilmadi</div>
+    </main>
+</div>
+
+<button class="back-btn" onclick="goToAdmin()">Yopish</button>
+
+<script>
+    const API_URL = '/api/v1/admin/table';
+    const tablesGrid = document.getElementById('tablesGrid');
+    const statusBox = document.getElementById('status');
+    const emptyMessage = document.getElementById('emptyMessage');
+    const searchInput = document.getElementById('search');
+    const refreshBtn = document.getElementById('refresh');
+    const userName = document.getElementById('userName');
+    const userPhone = document.getElementById('userPhone');
+
+    let tables = [];
+
+    // Token olish funksiyasi
+    function getToken() {
+        return localStorage.getItem('token');
+    }
+
+    // API so'rovlari uchun headers
+    function getAuthHeaders() {
+        const token = getToken();
+        return {
+            'Content-Type': 'application/json',
+            'Authorization': `${token}`
+        };
+    }
+
+    // Foydalanuvchi ma'lumotlarini yuklash
+    function loadUserInfo() {
+        const firstName = localStorage.getItem('firstName') || '';
+        const lastName = localStorage.getItem('lastName') || '';
+        const phoneNumber = localStorage.getItem('phoneNumber') || '';
+
+        userName.textContent = `${firstName} ${lastName}`.trim() || 'Foydalanuvchi';
+        userPhone.textContent = phoneNumber || 'Telefon raqam mavjud emas';
+    }
+
+    // Auth tekshirish
+    function checkAuth() {
+        const token = getToken();
+        if (!token) {
+            window.location.href = 'login.html';
+            return false;
+        }
+        return true;
+    }
+
+    // Logout funksiyasi
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('firstName');
+        localStorage.removeItem('lastName');
+        localStorage.removeItem('phoneNumber');
+        localStorage.removeItem('email');
+        localStorage.removeItem('roles');
+        window.location.href = 'login.html';
+    }
+
+    function setStatusLoading(text = 'Yuklanmoqda...') {
+        statusBox.innerHTML = '<strong>' + text + '</strong>';
+    }
+
+    function setStatusError(text) {
+        statusBox.innerHTML = '<div style="color:red;">' + text + '</div>';
+    }
+
+    function setStatusSuccess(text) {
+        statusBox.innerHTML = '<div style="color:green;">' + text + '</div>';
+        setTimeout(() => {
+            clearStatus();
+        }, 3000);
+    }
+
+    function clearStatus() {
+        statusBox.innerHTML = '';
+    }
+
+    // Statusni o'zbek tiliga tarjima qilish
+    function getStatusText(status) {
+        switch (status) {
+            case 'EMPTY':
+                return 'Bo\'sh';
+            case 'OCCUPIED':
+                return 'Band';
+            case 'RESERVED':
+                return 'Band qilingan';
+            default:
+                return status;
+        }
+    }
+
+    // Status bo'yicha CSS class qaytarish
+    function getStatusClass(status) {
+        switch (status) {
+            case 'EMPTY':
+                return 'empty';
+            case 'OCCUPIED':
+                return 'occupied';
+            case 'RESERVED':
+                return 'reserved';
+            default:
+                return '';
+        }
+    }
+
+    // Stol tanlash mumkinligini tekshirish
+    function isTableSelectable(status) {
+        return status === 'EMPTY';
+    }
+
+    async function loadTables() {
+        if (!checkAuth()) return;
+
+        setStatusLoading();
+        tablesGrid.innerHTML = '';
+        try {
+            const resp = await fetch(API_URL, {
+                headers: getAuthHeaders()
+            });
+
+            if (resp.status === 403) {
+                setStatusError('Ruxsat yo\'q. Iltimos, qaytadan kiring.');
+                setTimeout(() => logout(), 2000);
+                return;
+            }
+
+            if (!resp.ok) {
+                setStatusError('Server xatosi: ' + resp.status);
+                return;
+            }
+
+            const data = await resp.json();
+            tables = data || [];
+            renderTables(tables);
+            clearStatus();
+        } catch (err) {
+            setStatusError('Xatolik: ' + err.message);
+        }
+    }
+
+    function renderTables(list) {
+        tablesGrid.innerHTML = '';
+        if (!list.length) {
+            emptyMessage.style.display = 'block';
+            return;
+        }
+        emptyMessage.style.display = 'none';
+
+        for (const table of list) {
+            const card = document.createElement('article');
+            card.className = `table-card ${getStatusClass(table.status)}`;
+            card.dataset.id = table.id;
+
+            const title = document.createElement('h3');
+            title.textContent = table.name || 'Noma\'lum';
+
+            const capacity = document.createElement('p');
+            capacity.textContent = `Sig'imi: ${table.capacity || 0} kishi`;
+
+            const statusBadge = document.createElement('div');
+            statusBadge.className = `status-badge status-${getStatusClass(table.status)}`;
+            statusBadge.textContent = getStatusText(table.status);
+
+            card.appendChild(statusBadge);
+            card.appendChild(title);
+            card.appendChild(capacity);
+            tablesGrid.appendChild(card);
+
+            // Faqat bo'sh (EMPTY) stollarga bosish mumkin
+            if (isTableSelectable(table.status)) {
+                card.addEventListener('click', () => {
+                    // Kassa.html dan farqli o'laroq, bu yerda orderCreate.html ga o'tamiz
+                    window.location.href = `orderCreate.html?tableId=${table.id}`;
+                });
+                card.title = 'Buyurtma yaratish uchun bosing';
+            } else {
+                card.classList.add('disabled');
+                card.title = 'Bu stol band qilingan. Boshqa stolni tanlang.';
+            }
+        }
+    }
+
+    function goToAdmin() {
+        window.location.href = 'admin.html';
+    }
+
+    function goToMenu() {
+        window.location.href = 'menu.html';
+    }
+
+    function goToTable() {
+        window.location.href = 'table.html';
+    }
+
+    function goToAssistant() {
+        window.location.href = 'assistant.html';
+    }
+
+    // Event listener'lar
+    searchInput.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        renderTables(tables.filter(table =>
+            (table.name || '').toLowerCase().includes(q) ||
+            (table.capacity || '').toString().includes(q)
+        ));
+    });
+
+    refreshBtn.addEventListener('click', () => loadTables());
+
+    // Sahifa yuklanganda
+    window.addEventListener('DOMContentLoaded', () => {
+        if (!checkAuth()) return;
+        loadUserInfo();
+        loadTables();
+    });
+</script>
+</body>
+</html>

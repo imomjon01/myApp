@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Menu Boshqaruvi - Admin Panel</title>
+    <style>
+        :root{
+            --bg:#f6f7fb;
+            --card:#ffffff;
+            --accent:#0b74de;
+            --muted:#6b7280;
+            --danger:#ef4444;
+            --success:#10b981;
+        }
+        body{
+            margin:0;
+            font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+            background:var(--bg); color:#111827;
+            display:flex; flex-direction:column;
+            height:100vh;
+        }
+        header{
+            background:linear-gradient(90deg,var(--accent),#3aa0ff);
+            color:white; padding:16px;
+            text-align:center; box-shadow:0 2px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-details {
+            text-align: right;
+        }
+        .user-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .user-phone {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        header h1{ margin:0; font-size:22px; }
+        header p{ margin:4px 0 0; font-size:14px; }
+
+        .layout{ flex:1; display:flex; min-height:0; }
+
+        /* Sidebar */
+        .sidebar {
+            width: 220px; background:#fff;
+            border-right:1px solid #e5e7eb;
+            padding:20px 16px; box-shadow:0 1px 4px rgba(0,0,0,0.05);
+        }
+        .sidebar h3{
+            margin:0 0 12px; font-size:16px; color:#374151;
+        }
+        .sidebar button{
+            display:block; width:100%;
+            margin-bottom:10px; padding:10px;
+            border:none; border-radius:8px;
+            background:var(--accent); color:white;
+            font-weight:600; cursor:pointer;
+            transition:background 0.2s;
+        }
+        .sidebar button:hover{ background:#0a66c2; }
+        .sidebar button.active{ background:#0a66c2; }
+
+        /* Content */
+        .container{
+            flex:1; overflow:auto;
+            padding:20px 24px;
+        }
+
+        .controls{
+            display:flex; gap:8px; align-items:center; margin-bottom:16px;
+        }
+        .search{
+            flex:1; padding:10px 12px;
+            border-radius:10px; border:1px solid #e6e9ef;
+            background:white; font-size:15px;
+        }
+        .refreshBtn, .addCategoryBtn{
+            padding:10px 14px; border-radius:10px;
+            border:none; background:var(--accent);
+            color:white; font-weight:600; cursor:pointer;
+            transition:background 0.2s;
+        }
+        .refreshBtn:hover, .addCategoryBtn:hover{
+            background:#0a66c2;
+        }
+
+        .grid{
+            display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+            gap:16px;
+        }
+        .card{
+            background:var(--card);
+            padding:14px; border-radius:12px;
+            box-shadow:0 2px 6px rgba(16,24,40,0.08);
+            position:relative; transition:transform 0.15s;
+            cursor: pointer;
+        }
+        .card:hover{ transform:translateY(-3px); }
+        .card img{
+            max-width:100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius:8px;
+        }
+        .card h3{ margin:8px 0 0; font-size:16px; }
+        .card p{ margin:4px 0 0; font-size:14px; color:var(--muted); }
+
+        .card-actions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .editBtn{
+            padding:6px 10px; border:none; border-radius:6px;
+            background:var(--accent); color:white; font-size:13px;
+            cursor:pointer; transition:background 0.2s;
+        }
+        .editBtn:hover{ background:#0a66c2; }
+
+        .back-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+
+        .back-btn:hover {
+            background: #0a66c2;
+            transform: scale(1.1);
+        }
+
+        /* Modal */
+        .modal{
+            display:none; position:fixed; top:0; left:0;
+            width:100%; height:100%;
+            background:rgba(0,0,0,0.5);
+            align-items:center; justify-content:center;
+            z-index: 1000;
+        }
+        .modal-content{
+            background:white; padding:20px;
+            border-radius:12px; width:320px;
+            box-shadow:0 6px 16px rgba(0,0,0,0.2);
+            animation:fadeIn 0.25s ease;
+        }
+        @keyframes fadeIn{ from{opacity:0; transform:scale(0.95);} to{opacity:1; transform:scale(1);} }
+        .modal-content h3{ margin-top:0; }
+        .modal-content input{
+            width:100%; padding:8px;
+            margin:6px 0; border:1px solid #ccc;
+            border-radius:6px; box-sizing: border-box;
+        }
+        .modal-content .actions{
+            text-align:right; margin-top:10px;
+        }
+        .modal-content button{
+            padding:8px 14px; border:none;
+            border-radius:8px; cursor:pointer;
+            margin-left:6px;
+        }
+        .saveBtn{ background:var(--accent); color:white; }
+        .cancelBtn{ background:#ccc; }
+
+        #status{ margin-bottom:10px; }
+        .empty{ text-align:center; color:var(--muted); margin-top:30px; }
+    </style>
+</head>
+<body>
+<header>
+    <div>
+        <h1>Admin Panel - Menu Boshqaruvi</h1>
+        <p>Boshqaruv paneliga xush kelibsiz</p>
+    </div>
+    <div class="user-info">
+        <div class="user-details">
+            <div class="user-name" id="userName">Foydalanuvchi</div>
+            <div class="user-phone" id="userPhone">Telefon raqam</div>
+        </div>
+        <button class="logout-btn" onclick="logout()">Chiqish</button>
+    </div>
+</header>
+
+<div class="layout">
+    <div class="sidebar">
+        <h3>Boshqaruv</h3>
+        <button id="menuControl" class="active">Menu</button>
+        <button id="tableControl" onclick="goToTables()">Stollar</button>
+    </div>
+
+    <main class="container">
+        <div class="controls">
+            <input id="search" class="search" placeholder="Taom yoki bo'lim bo'yicha qidirish..." />
+            <button id="refresh" class="refreshBtn">Yangilash</button>
+            <button id="addCategoryBtn" class="addCategoryBtn">Kategoriya qo'shish</button>
+        </div>
+
+        <div id="status"></div>
+        <section id="menuGrid" class="grid"></section>
+        <div id="emptyMessage" class="empty" style="display:none;">Hech qanday kategoriya topilmadi</div>
+    </main>
+</div>
+
+<button class="back-btn" onclick="goToAdmin()">Yopish</button>
+
+<div id="editModal" class="modal">
+    <div class="modal-content">
+        <h3>Kategoriyani tahrirlash</h3>
+        <input type="text" id="editName" placeholder="Kategoriya nomi"/>
+        <input type="file" id="editImage" accept="image/*"/>
+        <div class="actions">
+            <button class="cancelBtn" onclick="closeModal()">Bekor qilish</button>
+            <button class="saveBtn" onclick="saveCategory()">Saqlash</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_URL = '/api/v1/menu';
+    const ADMIN_API = '/api/v1/admin/category';
+    const menuGrid = document.getElementById('menuGrid');
+    const statusBox = document.getElementById('status');
+    const emptyMessage = document.getElementById('emptyMessage');
+    const searchInput = document.getElementById('search');
+    const refreshBtn = document.getElementById('refresh');
+    const addCategoryBtn = document.getElementById('addCategoryBtn');
+    const userName = document.getElementById('userName');
+    const userPhone = document.getElementById('userPhone');
+
+    let menus = [];
+    let editCategoryId = null;
+
+    // Token olish funksiyasi
+    function getToken() {
+        return localStorage.getItem('token');
+    }
+
+    // API so'rovlari uchun headers
+    function getAuthHeaders() {
+        const token = getToken();
+        return {
+            'Content-Type': 'application/json',
+            'Authorization': `${token}`
+        };
+    }
+
+    // Foydalanuvchi ma'lumotlarini yuklash
+    function loadUserInfo() {
+        const firstName = localStorage.getItem('firstName') || '';
+        const lastName = localStorage.getItem('lastName') || '';
+        const phoneNumber = localStorage.getItem('phoneNumber') || '';
+
+        userName.textContent = `${firstName} ${lastName}`.trim() || 'Foydalanuvchi';
+        userPhone.textContent = phoneNumber || 'Telefon raqam mavjud emas';
+    }
+
+    // Auth tekshirish
+    function checkAuth() {
+        const token = getToken();
+        if (!token) {
+            window.location.href = 'login.html';
+            return false;
+        }
+        return true;
+    }
+
+    // Logout funksiyasi
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('firstName');
+        localStorage.removeItem('lastName');
+        localStorage.removeItem('phoneNumber');
+        localStorage.removeItem('email');
+        localStorage.removeItem('roles');
+        window.location.href = 'login.html';
+    }
+
+    function setStatusLoading(text = 'Yuklanmoqda...') {
+        statusBox.innerHTML = '<strong>' + text + '</strong>';
+    }
+    function setStatusError(text) {
+        statusBox.innerHTML = '<div style="color:red;">' + text + '</div>';
+    }
+    function setStatusSuccess(text) {
+        statusBox.innerHTML = '<div style="color:green;">' + text + '</div>';
+        setTimeout(() => { clearStatus(); }, 3000);
+    }
+    function clearStatus() {
+        statusBox.innerHTML = '';
+    }
+
+    async function loadMenu() {
+        if (!checkAuth()) return;
+
+        setStatusLoading();
+        menuGrid.innerHTML = '';
+        try {
+            const resp = await fetch(API_URL, {
+                headers: getAuthHeaders()
+            });
+
+            if (resp.status === 403) {
+                setStatusError('Ruxsat yo\'q. Iltimos, qaytadan kiring.');
+                setTimeout(() => logout(), 2000);
+                return;
+            }
+
+            if (!resp.ok) {
+                setStatusError('Server xatosi: ' + resp.status);
+                return;
+            }
+
+            const data = await resp.json();
+            menus = data || [];
+            renderMenu(menus);
+            clearStatus();
+        } catch (err) {
+            setStatusError('Xatolik: ' + err.message);
+        }
+    }
+
+    function renderMenu(list) {
+        menuGrid.innerHTML = '';
+        if (!list.length) {
+            emptyMessage.style.display = 'block';
+            return;
+        }
+        emptyMessage.style.display = 'none';
+
+        for (const item of list) {
+            const card = document.createElement('article');
+            card.className = 'card';
+            card.dataset.id = item.id;
+
+            const title = document.createElement('h3');
+            title.textContent = item.name || 'Noma\'lum';
+
+            const img = document.createElement('img');
+            img.src = item.imageId ? `/api/v1/attachment/${item.imageId}` : 'https://via.placeholder.com/300x150?text=Kategoriya';
+            img.alt = item.name;
+            img.onerror = function() {
+                this.src = 'https://via.placeholder.com/300x150?text=Kategoriya';
+            };
+
+            const actionsContainer = document.createElement('div');
+            actionsContainer.className = 'card-actions';
+
+            const editBtn = document.createElement('button');
+            editBtn.textContent = "Tahrirlash";
+            editBtn.className = "editBtn";
+            editBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openModal(item);
+            });
+
+            actionsContainer.appendChild(editBtn);
+
+            card.appendChild(img);
+            card.appendChild(title);
+            card.appendChild(actionsContainer);
+            menuGrid.appendChild(card);
+
+            card.addEventListener('click', () => {
+                window.location.href = `products.html?categoryId=${item.id}`;
+            });
+        }
+    }
+
+    function openModal(item) {
+        document.getElementById('editModal').style.display = 'flex';
+        document.getElementById('editName').value = item.name || '';
+        document.getElementById('editImage').value = '';
+        editCategoryId = item.id;
+    }
+
+    function closeModal() {
+        document.getElementById('editModal').style.display = 'none';
+        editCategoryId = null;
+    }
+
+    async function saveCategory() {
+        if (!editCategoryId || !checkAuth()) return;
+
+        const name = document.getElementById('editName').value.trim();
+        const imageFile = document.getElementById('editImage').files[0];
+
+        if (!name) {
+            alert("Iltimos, kategoriya nomini kiriting");
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("name", name);
+        if (imageFile) formData.append("image", imageFile);
+
+        try {
+            setStatusLoading('Saqlanmoqda...');
+            const token = getToken();
+            const resp = await fetch(`${ADMIN_API}/${editCategoryId}`, {
+                method: "PUT",
+                headers: {
+                    'Authorization': `${token}`
+                },
+                body: formData
+            });
+
+            if (resp.status === 403) {
+                setStatusError('Ruxsat yo\'q. Iltimos, qaytadan kiring.');
+                setTimeout(() => logout(), 2000);
+                return;
+            }
+
+            if (!resp.ok) {
+                const errorText = await resp.text();
+                setStatusError("Xatolik: " + errorText);
+                return;
+            }
+
+            setStatusSuccess("Kategoriya muvaffaqiyatli yangilandi");
+            await loadMenu();
+            closeModal();
+        } catch (err) {
+            setStatusError("Xatolik: " + err.message);
+        }
+    }
+
+    function goToAdmin() {
+        window.location.href = 'admin.html';
+    }
+
+    function goToTables() {
+        window.location.href = 'table.html';
+    }
+
+    // Event listener'lar
+    searchInput.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        renderMenu(menus.filter(it => (it.name || '').toLowerCase().includes(q)));
+    });
+
+    refreshBtn.addEventListener('click', () => loadMenu());
+
+    addCategoryBtn.addEventListener('click', () => {
+        window.location.href = 'addCategory.html';
+    });
+
+    // Modal yopish uchun tashqi joyni bosish
+    document.getElementById('editModal').addEventListener('click', (e) => {
+        if (e.target.id === 'editModal') {
+            closeModal();
+        }
+    });
+
+    // Sahifa yuklanganda
+    window.addEventListener('DOMContentLoaded', () => {
+        if (!checkAuth()) return;
+        loadUserInfo();
+        loadMenu();
+    });
+
+    // Escape tugmasi bilan modal yopish
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            closeModal();
+        }
+    });
+</script>
+</body>
+</html>

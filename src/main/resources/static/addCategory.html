@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Yangi kategoriya qo'shish</title>
+  <link rel="stylesheet" href="/css/addCategory.css">
+</head>
+<body>
+<header>
+  <h1 id="pageTitle">Yangi kategoriya qo'shish</h1>
+</header>
+
+<main class="container">
+  <section class="formBox">
+    <form id="categoryForm">
+      <label for="catName">Kategoriya nomi</label>
+      <input type="text" id="catName" name="name" placeholder="Masalan: Ichimliklar" required />
+
+      <label for="catImage">Rasm yuklang</label>
+      <input type="file" id="catImage" name="image" accept="image/*" required />
+
+      <button type="submit" id="submitBtn">Qo'shish</button>
+      <button type="button" class="backBtn" onclick="goBack()">Orqaga</button>
+    </form>
+    <div id="formStatus"></div>
+  </section>
+</main>
+
+<button class="back-btn" onclick="goToMenu()">Yopish</button>
+
+<script src="/js/addCategory.js"></script>
+</body>
+</html>

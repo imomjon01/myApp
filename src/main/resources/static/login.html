@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Login</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f6f7fb;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .login-box {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            width: 350px;
+        }
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #0b5ed7;
+        }
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            background: #0b5ed7;
+            color: white;
+            border: none;
+            padding: 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #084298;
+        }
+        .back-btn {
+            background: #6c757d;
+        }
+        .back-btn:hover {
+            background: #495057;
+        }
+        .error {
+            color: red;
+            margin-top: 10px;
+            text-align: center;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-box">
+    <h2>Tizimga kirish</h2>
+    <form id="loginForm">
+        <input type="tel" id="phone" placeholder="Telefon raqam (998901234567)" pattern="[0-9]{12}" required>
+        <input type="password" id="password" placeholder="Parol" required>
+        <button type="submit">Kirish</button>
+        <button type="button" class="back-btn" onclick="location.href='index.html'">Orqaga</button>
+    </form>
+    <p class="error" id="errorMessage">Telefon raqam yoki parol noto'g'ri!</p>
+</div>
+
+<script>
+    document.getElementById("loginForm").addEventListener("submit", async function (e) {
+        e.preventDefault();
+
+        const phoneNumber = document.getElementById("phone").value;
+        const password = document.getElementById("password").value;
+
+        try {
+            const response = await fetch("/api/v1/login", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ phoneNumber, password })
+            });
+
+            if (response.ok) {
+                const data = await response.json();
+                console.log("Login muvaffaqiyatli:", data);
+
+                if (data.token) {
+                    // Barcha ma'lumotlarni localStorage'ga saqlaymiz
+                    localStorage.setItem("token", data.token);
+                    localStorage.setItem("firstName", data.firstName || "");
+                    localStorage.setItem("lastName", data.lastName || "");
+                    localStorage.setItem("phoneNumber", data.phoneNumber || "");
+                    localStorage.setItem("email", data.email || "");
+                    localStorage.setItem("roles", JSON.stringify(data.roles || []));
+                }
+
+                // Admin sahifasiga yo'naltiramiz
+                window.location.href = "admin.html";
+            } else {
+                document.getElementById("errorMessage").style.display = "block";
+            }
+        } catch (err) {
+            console.error("Xatolik:", err);
+            document.getElementById("errorMessage").style.display = "block";
+        }
+    });
+
+    // Agar token mavjud bo'lsa, admin sahifasiga yo'naltiramiz
+    window.addEventListener('DOMContentLoaded', () => {
+        const token = localStorage.getItem('token');
+        if (token) {
+            window.location.href = 'admin.html';
+        }
+    });
+</script>
+</body>
+</html>

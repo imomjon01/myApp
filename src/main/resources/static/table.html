@@ -1,0 +1,935 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Stol Boshqaruvi - Admin Panel</title>
+    <style>
+        :root {
+            --bg: #f6f7fb;
+            --card: #ffffff;
+            --accent: #0b74de;
+            --muted: #6b7280;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial;
+            background: var(--bg);
+            color: #111827;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        header {
+            background: linear-gradient(90deg, var(--accent), #3aa0ff);
+            color: white;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        .user-details {
+            text-align: right;
+        }
+        .user-name {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .user-phone {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .logout-btn:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        header h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+        header p {
+            margin: 4px 0 0;
+            font-size: 14px;
+        }
+        .layout {
+            flex: 1;
+            display: flex;
+            min-height: 0;
+        }
+        .sidebar {
+            width: 220px;
+            background: #fff;
+            border-right: 1px solid #e5e7eb;
+            padding: 20px 16px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+        .sidebar h3 {
+            margin: 0 0 12px;
+            font-size: 16px;
+            color: #374151;
+        }
+        .sidebar button {
+            display: block;
+            width: 100%;
+            margin-bottom: 10px;
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .sidebar button:hover {
+            background: #0a66c2;
+        }
+        .sidebar button.active {
+            background: #0a66c2;
+        }
+        .container {
+            flex: 1;
+            overflow: auto;
+            padding: 20px 24px;
+        }
+        .controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+        .addTableBtn {
+            padding: 10px 14px;
+            border-radius: 10px;
+            border: none;
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .addTableBtn:hover {
+            background: #0a66c2;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+        }
+        .card {
+            background: var(--card);
+            padding: 14px;
+            border-radius: 12px;
+            box-shadow: 0 2px 6px rgba(16,24,40,0.08);
+            position: relative;
+            transition: transform 0.15s;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+        }
+        .card h3 {
+            margin: 8px 0 0;
+            font-size: 16px;
+        }
+        .card p {
+            margin: 4px 0 0;
+            font-size: 14px;
+            color: var(--muted);
+        }
+        .card-actions {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+        .editBtn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 6px;
+            background: var(--accent);
+            color: white;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .editBtn:hover {
+            background: #0a66c2;
+        }
+        .deleteBtn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 6px;
+            background: var(--danger);
+            color: white;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .deleteBtn:hover {
+            background: #dc2626;
+        }
+        .table-status {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        .status-free {
+            background: var(--success);
+        }
+        .status-busy {
+            background: var(--danger);
+        }
+        .status-reserved {
+            background: #f59e0b;
+        }
+        .back-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+            z-index: 1000;
+        }
+        .back-btn:hover {
+            background: #0a66c2;
+            transform: scale(1.1);
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: slideIn 0.3s;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .close {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #aaa;
+            transition: color 0.2s;
+        }
+        .close:hover {
+            color: #000;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #374151;
+        }
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+            transition: border-color 0.2s;
+            font-family: inherit;
+        }
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(11, 116, 222, 0.1);
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+            margin-right: 10px;
+        }
+        .btn-primary:hover {
+            background: #0a66c2;
+        }
+        .btn-secondary {
+            background: #6b7280;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.2s;
+        }
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        #status {
+            margin-bottom: 10px;
+        }
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            margin-top: 30px;
+        }
+        .view-reservations-btn {
+            padding: 6px 10px;
+            border: none;
+            border-radius: 6px;
+            background: #8b5cf6;
+            color: white;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .view-reservations-btn:hover {
+            background: #7c3aed;
+        }
+        .reservation-item {
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+        .reservation-info {
+            margin-bottom: 8px;
+        }
+        .reservation-time {
+            font-weight: bold;
+            color: var(--accent);
+        }
+        .reservation-by {
+            color: var(--muted);
+            font-size: 14px;
+        }
+        .reservation-notes {
+            color: #6c757d;
+            font-size: 13px;
+            font-style: italic;
+        }
+        .no-reservations {
+            text-align: center;
+            color: var(--muted);
+            padding: 20px;
+        }
+        .form-group textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <div>
+        <h1>Admin Panel - Stol Boshqaruvi</h1>
+        <p>Boshqaruv paneliga xush kelibsiz</p>
+    </div>
+    <div class="user-info">
+        <div class="user-details">
+            <div class="user-name" id="userName">Foydalanuvchi</div>
+            <div class="user-phone" id="userPhone">Telefon raqam</div>
+        </div>
+        <button class="logout-btn" onclick="logout()">Chiqish</button>
+    </div>
+</header>
+
+<div class="layout">
+    <div class="sidebar">
+        <h3>Boshqaruv</h3>
+        <button id="menuControl" onclick="goToMenu()">Menu</button>
+        <button id="tableControl" class="active">Stollar</button>
+    </div>
+
+    <main class="container">
+        <div class="controls">
+            <button id="addTableBtn" class="addTableBtn" onclick="goToAddTable()">Stol qo'shish</button>
+        </div>
+
+        <div id="status"></div>
+        <section id="tableGrid" class="grid"></section>
+        <div id="emptyMessage" class="empty" style="display:none;">Hech qanday stol topilmadi</div>
+    </main>
+</div>
+
+<button class="back-btn" onclick="goToAdmin()">Yopish</button>
+
+<!-- Edit Table Modal -->
+<div id="tableModal" class="modal">
+    <div class="modal-content">
+        <span class="close">&times;</span>
+        <h2 id="modalTitle">Stolni tahrirlash</h2>
+        <form id="tableForm">
+            <div class="form-group">
+                <label for="tableName">Stol nomi *</label>
+                <input type="text" id="tableName" name="name" required placeholder="Masalan: Stol 1">
+            </div>
+            <div class="form-group">
+                <label for="tableCapacity">Sig'imi (kishi soni) *</label>
+                <input type="number" id="tableCapacity" name="capacity" required min="1" max="20" placeholder="4">
+            </div>
+            <div style="margin-top: 20px;">
+                <button type="submit" class="btn-primary">Saqlash</button>
+                <button type="button" class="btn-secondary" onclick="closeModal()">Bekor qilish</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Bronlar va Bron qilish modali -->
+<div id="reserveModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeReserveModal()">&times;</span>
+        <h2>Stol uchun bronlar</h2>
+        <form id="reserveForm">
+            <div class="form-group">
+                <label for="reservationAt">Bron sanasi va vaqti *</label>
+                <input type="datetime-local" id="reservationAt" name="reservationAt" required>
+            </div>
+            <div class="form-group">
+                <label for="reservedBy">Kim bron qilmoqda *</label>
+                <input type="text" id="reservedBy" name="reservedBy" required placeholder="Ism va Telefon raqam">
+            </div>
+            <div class="form-group">
+                <label for="notes">Izoh</label>
+                <textarea id="notes" name="notes" rows="3" placeholder="Qo'shimcha ma'lumotlar"></textarea>
+            </div>
+            <div style="margin-top: 20px;">
+                <button type="submit" class="btn-primary">Bron qilish</button>
+                <button type="button" class="btn-secondary" onclick="closeReserveModal()">Bekor qilish</button>
+            </div>
+        </form>
+        <div id="reservationsList" style="margin-top: 20px;">
+            <h3>Bronlar ro'yxati</h3>
+            <div id="reservationsContainer"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const TABLE_API = '/api/v1/admin/table';
+    const tableGrid = document.getElementById('tableGrid');
+    const statusBox = document.getElementById('status');
+    const emptyMessage = document.getElementById('emptyMessage');
+    const addTableBtn = document.getElementById('addTableBtn');
+    const userName = document.getElementById('userName');
+    const userPhone = document.getElementById('userPhone');
+    const tableModal = document.getElementById('tableModal');
+    const tableForm = document.getElementById('tableForm');
+    const modalTitle = document.getElementById('modalTitle');
+    const closeBtn = document.querySelector('#tableModal .close');
+    const reserveModal = document.getElementById('reserveModal');
+    const reserveForm = document.getElementById('reserveForm');
+    const reservationsList = document.getElementById('reservationsList');
+    const reservationsContainer = document.getElementById('reservationsContainer');
+    let currentReservingTableId = null;
+    let tables = [];
+    let editingTableId = null;
+
+    function getToken() {
+        return localStorage.getItem('token');
+    }
+
+    function getAuthHeaders() {
+        const token = getToken();
+        return {
+            'Content-Type': 'application/json',
+            'Authorization': `${token}`
+        };
+    }
+
+    function loadUserInfo() {
+        const firstName = localStorage.getItem('firstName') || '';
+        const lastName = localStorage.getItem('lastName') || '';
+        const phoneNumber = localStorage.getItem('phoneNumber') || '';
+        userName.textContent = `${firstName} ${lastName}`.trim() || 'Foydalanuvchi';
+        userPhone.textContent = phoneNumber || 'Telefon raqam mavjud emas';
+    }
+
+    function checkAuth() {
+        const token = getToken();
+        if (!token) {
+            window.location.href = 'login.html';
+            return false;
+        }
+        return true;
+    }
+
+    function logout() {
+        localStorage.removeItem('token');
+        localStorage.removeItem('firstName');
+        localStorage.removeItem('lastName');
+        localStorage.removeItem('phoneNumber');
+        localStorage.removeItem('email');
+        localStorage.removeItem('roles');
+        window.location.href = 'login.html';
+    }
+
+    function goToAddTable() {
+        window.location.href = 'addTable.html';
+    }
+
+    function setStatusLoading(text = 'Yuklanmoqda...') {
+        statusBox.innerHTML = '<strong>' + text + '</strong>';
+    }
+
+    function setStatusError(text) {
+        statusBox.innerHTML = '<div style="color:red;">' + text + '</div>';
+    }
+
+    function setStatusSuccess(text) {
+        statusBox.innerHTML = '<div style="color:green;">' + text + '</div>';
+        setTimeout(() => { clearStatus(); }, 3000);
+    }
+
+    function clearStatus() {
+        statusBox.innerHTML = '';
+    }
+
+    function openModal(title = 'Stolni tahrirlash') {
+        modalTitle.textContent = title;
+        tableModal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+        tableModal.classList.remove('show');
+        document.body.style.overflow = 'auto';
+        tableForm.reset();
+        editingTableId = null;
+    }
+
+    function openReserveModal(tableId) {
+        currentReservingTableId = tableId;
+        reserveModal.classList.add('show');
+        document.body.style.overflow = 'hidden';
+        loadTableReservations(tableId);
+        reservationsList.style.display = 'block';
+        const now = new Date();
+        now.setMinutes(0);
+        now.setSeconds(0);
+        now.setMilliseconds(0);
+        now.setHours(now.getHours() + 1);
+        document.getElementById('reservationAt').value = now.toISOString().slice(0, 16);
+    }
+
+    function closeReserveModal() {
+        reserveModal.classList.remove('show');
+        document.body.style.overflow = 'auto';
+        reserveForm.reset();
+        currentReservingTableId = null;
+        reservationsList.style.display = 'none';
+    }
+
+    async function loadTableReservations(tableId) {
+        try {
+            const resp = await fetch(`/api/v1/admin/table/reserved/${tableId}`, {
+                headers: getAuthHeaders()
+            });
+
+            if (resp.ok) {
+                const reservations = await resp.json();
+                renderReservations(reservations);
+            } else {
+                reservationsContainer.innerHTML = '<div class="no-reservations">Bronlarni yuklashda xatolik</div>';
+            }
+        } catch (err) {
+            reservationsContainer.innerHTML = '<div class="no-reservations">Xatolik: ' + err.message + '</div>';
+        }
+    }
+
+    function renderReservations(reservations) {
+        if (!reservations || reservations.length === 0) {
+            reservationsContainer.innerHTML = '<div class="no-reservations">Hozircha bronlar mavjud emas</div>';
+            return;
+        }
+
+        reservationsContainer.innerHTML = reservations.map(reservation => `
+            <div class="reservation-item">
+                <div class="reservation-info">
+                    <div class="reservation-time">${formatDateTime(reservation.reservationAt)}</div>
+                    <div class="reservation-by">${reservation.reservedBy}</div>
+                    ${reservation.notes ? `<div class="reservation-notes">${reservation.notes}</div>` : ''}
+                </div>
+            </div>
+        `).join('');
+    }
+
+    function formatDateTime(dateTimeString) {
+        const date = new Date(dateTimeString);
+        return date.toLocaleString('uz-UZ', {
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    }
+
+    async function reserveTable(reserveData) {
+        if (!checkAuth()) return;
+
+        setStatusLoading('Bron qilinmoqda...');
+
+        try {
+            const resp = await fetch(`/api/v1/admin/table/reserved/${currentReservingTableId}`, {
+                method: 'POST',
+                headers: getAuthHeaders(),
+                body: JSON.stringify(reserveData)
+            });
+
+            if (resp.status === 403) {
+                setStatusError('Ruxsat yo\'q. Iltimos, qaytadan kiring.');
+                setTimeout(() => logout(), 2000);
+                return;
+            }
+
+            if (!resp.ok) {
+                const errorText = await resp.text();
+                setStatusError("Xatolik: " + errorText);
+                return;
+            }
+
+            setStatusSuccess("Stol muvaffaqiyatli bron qilindi");
+            closeReserveModal();
+            await loadTables();
+        } catch (err) {
+            setStatusError("Xatolik: " + err.message);
+        }
+    }
+
+    async function loadTables() {
+        if (!checkAuth()) return;
+
+        setStatusLoading();
+        tableGrid.innerHTML = '';
+        try {
+            const resp = await fetch(TABLE_API, {
+                headers: getAuthHeaders()
+            });
+
+            if (resp.status === 403) {
+                setStatusError('Ruxsat yo\'q. Iltimos, qaytadan kiring.');
+                setTimeout(() => logout(), 2000);
+                return;
+            }
+
+            if (!resp.ok) {
+                setStatusError('Server xatosi: ' + resp.status);
+                return;
+            }
+
+            const data = await resp.json();
+            tables = data || [];
+            renderTables(tables);
+            clearStatus();
+        } catch (err) {
+            setStatusError('Xatolik: ' + err.message);
+        }
+    }
+
+    function renderTables(list) {
+        tableGrid.innerHTML = '';
+        if (!list.length) {
+            emptyMessage.style.display = 'block';
+            return;
+        }
+        emptyMessage.style.display = 'none';
+
+        for (const item of list) {
+            const card = document.createElement('article');
+            card.className = 'card';
+            card.dataset.id = item.id;
+
+            const title = document.createElement('h3');
+            title.textContent = item.name || 'Stol';
+
+            const capacity = document.createElement('p');
+            capacity.textContent = `Sig'imi: ${item.capacity || 0} kishi`;
+
+            const status = document.createElement('p');
+            const statusSpan = document.createElement('span');
+
+            if (item.reserved) {
+                statusSpan.className = 'table-status status-reserved';
+                status.appendChild(statusSpan);
+                status.appendChild(document.createTextNode('Band qilingan'));
+            } else if (item.occupied) {
+                statusSpan.className = 'table-status status-busy';
+                status.appendChild(statusSpan);
+                status.appendChild(document.createTextNode('Band'));
+            } else {
+                statusSpan.className = 'table-status status-free';
+                status.appendChild(statusSpan);
+                status.appendChild(document.createTextNode('Bo\'sh'));
+            }
+
+            const actionsContainer = document.createElement('div');
+            actionsContainer.className = 'card-actions';
+
+            const viewReservationsBtn = document.createElement('button');
+            viewReservationsBtn.textContent = "Bronlar";
+            viewReservationsBtn.className = "view-reservations-btn";
+            viewReservationsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                openReserveModal(item.id);
+            });
+
+            const editBtn = document.createElement('button');
+            editBtn.textContent = "Tahrirlash";
+            editBtn.className = "editBtn";
+            editBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                editTable(item);
+            });
+
+            const deleteBtn = document.createElement('button');
+            deleteBtn.textContent = "O'chirish";
+            deleteBtn.className = "deleteBtn";
+            deleteBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (confirm('Haqiqatan ham bu stolni o\'chirmoqchimisiz?')) {
+                    deleteTable(item.id);
+                }
+            });
+
+            actionsContainer.appendChild(viewReservationsBtn);
+            actionsContainer.appendChild(editBtn);
+            actionsContainer.appendChild(deleteBtn);
+
+            card.appendChild(title);
+            card.appendChild(capacity);
+            card.appendChild(status);
+            card.appendChild(actionsContainer);
+            tableGrid.appendChild(card);
+        }
+    }
+
+    function editTable(table) {
+        editingTableId = table.id;
+        document.getElementById('tableName').value = table.name || '';
+        document.getElementById('tableCapacity').value = table.capacity || '';
+        openModal('Stolni tahrirlash');
+    }
+
+    async function saveTable(tableData) {
+        if (!checkAuth()) return;
+
+        setStatusLoading('Yangilanmoqda...');
+
+        try {
+            const url = `${TABLE_API}/${editingTableId}`;
+            const method = 'PUT';
+
+            const resp = await fetch(url, {
+                method: method,
+                headers: getAuthHeaders(),
+                body: JSON.stringify(tableData)
+            });
+
+            if (resp.status === 403) {
+                setStatusError('Ruxsat yo\'q. Iltimos, qaytadan kiring.');
+                setTimeout(() => logout(), 2000);
+                return;
+            }
+
+            if (!resp.ok) {
+                const errorText = await resp.text();
+                setStatusError("Xatolik: " + errorText);
+                return;
+            }
+
+            setStatusSuccess("Stol muvaffaqiyatli yangilandi");
+            closeModal();
+            await loadTables();
+        } catch (err) {
+            setStatusError("Xatolik: " + err.message);
+        }
+    }
+
+    async function deleteTable(tableId) {
+        if (!checkAuth()) return;
+
+        try {
+            const resp = await fetch(`${TABLE_API}/${tableId}`, {
+                method: "DELETE",
+                headers: getAuthHeaders()
+            });
+
+            if (resp.status === 403) {
+                setStatusError('Ruxsat yo\'q. Iltimos, qaytadan kiring.');
+                setTimeout(() => logout(), 2000);
+                return;
+            }
+
+            if (!resp.ok) {
+                const errorText = await resp.text();
+                setStatusError("Xatolik: " + errorText);
+                return;
+            }
+
+            setStatusSuccess("Stol muvaffaqiyatli o'chirildi");
+            await loadTables();
+        } catch (err) {
+            setStatusError("Xatolik: " + err.message);
+        }
+    }
+
+    function goToAdmin() {
+        window.location.href = 'admin.html';
+    }
+
+    function goToMenu() {
+        window.location.href = 'menu.html';
+    }
+
+    closeBtn.addEventListener('click', closeModal);
+
+    tableModal.addEventListener('click', (e) => {
+        if (e.target === tableModal) {
+            closeModal();
+        }
+    });
+
+    tableForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formData = new FormData(tableForm);
+        const tableData = {
+            name: formData.get('name').trim(),
+            capacity: parseInt(formData.get('capacity'))
+        };
+
+        if (!tableData.name) {
+            alert('Stol nomi kiritilishi shart!');
+            return;
+        }
+
+        if (!tableData.capacity || tableData.capacity < 1) {
+            alert('Sig\'im kamida 1 kishi bo\'lishi kerak!');
+            return;
+        }
+
+        saveTable(tableData);
+    });
+
+    reserveForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const formData = new FormData(reserveForm);
+
+        const reserveData = {
+            reservationAt: formData.get('reservationAt'),
+            reservedBy: formData.get('reservedBy').trim(),
+            notes: formData.get('notes').trim(),
+            tableId: parseInt(currentReservingTableId)
+        };
+
+        if (!reserveData.reservationAt) {
+            alert('Bron sanasi kiritilishi shart!');
+            return;
+        }
+
+        if (!reserveData.reservedBy) {
+            alert('Kim bron qilayotgani kiritilishi shart!');
+            return;
+        }
+
+        const reservationDate = new Date(reserveData.reservationAt);
+        const now = new Date();
+        if (reservationDate <= now) {
+            alert('Bron sanasi hozirgi vaqtdan keyin bo\'lishi kerak!');
+            return;
+        }
+
+        reserveTable(reserveData);
+    });
+
+    document.querySelector('#reserveModal .close').addEventListener('click', closeReserveModal);
+
+    reserveModal.addEventListener('click', (e) => {
+        if (e.target === reserveModal) {
+            closeReserveModal();
+        }
+    });
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            if (tableModal.classList.contains('show')) {
+                closeModal();
+            }
+            if (reserveModal.classList.contains('show')) {
+                closeReserveModal();
+            }
+        }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+        if (!checkAuth()) return;
+        loadUserInfo();
+        loadTables();
+    });
+</script>
+</body>
+</html>

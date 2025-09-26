@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="uz">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width,initial-scale=1"/>
+    <title>Mahsulotlar</title>
+    <style>
+        :root {
+            --bg: #f6f7fb;
+            --card: #ffffff;
+            --accent: #0b74de;
+            --muted: #6b7280;
+            --danger: #dc2626;
+            --success: #10b981;
+        }
+        body {
+            margin: 0;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+            background: var(--bg);
+            color: #111827;
+        }
+        header {
+            background: linear-gradient(90deg, var(--accent), #3aa0ff);
+            color: white;
+            padding: 14px;
+            text-align: center;
+            position: relative;
+        }
+        header h1 {
+            margin: 0;
+            font-size: 18px;
+        }
+        .category-info {
+            margin-top: 8px;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+        .back-to-categories {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.3);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .back-to-categories:hover {
+            background: rgba(255,255,255,0.3);
+        }
+        .container {
+            max-width: 900px;
+            margin: 18px auto;
+            padding: 12px;
+        }
+        .controls {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 14px;
+            flex-wrap: wrap;
+        }
+        .search {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: 1px solid #e6e9ef;
+            background: white;
+            font-size: 14px;
+        }
+        .btn {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            white-space: nowrap;
+        }
+        .btn.accent { background: var(--accent); color: white; }
+        .btn.gray { background: #6b7280; color: white; }
+        .btn.danger { background: var(--danger); color: white; }
+        .btn.success { background: var(--success); color: white; }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 16px;
+        }
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(16,24,40,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+        }
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 12px rgba(16,24,40,0.15);
+        }
+        .card img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+            border-radius: 8px;
+            display: block;
+            margin: 0 auto 12px;
+        }
+        .card h3 {
+            margin: 0 0 8px 0;
+            font-size: 16px;
+            line-height: 1.3;
+            color: #111827;
+        }
+        .card .price {
+            margin: 0;
+            color: var(--accent);
+            font-weight: 700;
+            font-size: 16px;
+        }
+        .card-actions {
+            margin-top: 12px;
+            display: flex;
+            gap: 8px;
+            justify-content: center;
+        }
+        .card-actions .btn {
+            padding: 6px 10px;
+            font-size: 13px;
+        }
+        #status {
+            margin-bottom: 10px;
+            min-height: 20px;
+        }
+        .empty {
+            text-align: center;
+            color: #888;
+            margin-top: 40px;
+            font-size: 16px;
+        }
+        .empty img {
+            width: 100px;
+            opacity: 0.5;
+            margin-bottom: 16px;
+        }
+
+        /* Modal styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 24px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .modal-content h2 {
+            margin: 0 0 20px;
+            font-size: 20px;
+            color: #111827;
+        }
+        .modal-content label {
+            display: block;
+            margin: 12px 0 6px;
+            font-weight: 600;
+            color: #374151;
+        }
+        .modal-content input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #e6e9ef;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+        .modal-content .btn {
+            margin-top: 16px;
+            width: 100%;
+            padding: 10px;
+        }
+        .close-btn {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            font-size: 24px;
+            cursor: pointer;
+            color: #6b7280;
+            background: none;
+            border: none;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .close-btn:hover {
+            color: #374151;
+        }
+    </style>
+</head>
+<body>
+<header>
+    <a href="menu.html" class="back-to-categories">← Kategoriyalar</a>
+    <h1 id="pageTitle">Mahsulotlar</h1>
+    <div class="category-info" id="categoryInfo">Kategoriya bo'yicha mahsulotlar ro'yxati</div>
+</header>
+
+<main class="container">
+    <div class="controls">
+        <input id="search" class="search" placeholder="Mahsulot bo'yicha qidirish..." />
+        <button id="addProductBtn" class="btn success">+ Mahsulot qo'shish</button>
+        <button id="backBtn" class="btn gray" onclick="window.location.href='menu.html'">Orqaga</button>
+    </div>
+
+    <div id="status"></div>
+    <section id="productGrid" class="grid"></section>
+    <div id="emptyMessage" class="empty" style="display:none;">
+        <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2'><path d='M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z'/></svg>"
+             alt="Bo'sh savat">
+        <div>Hozircha mahsulotlar mavjud emas</div>
+        <button id="addFirstProduct" class="btn success" style="margin-top: 12px; display: none;">Birinchi mahsulotni qo'shish</button>
+    </div>
+
+    <!-- Modal for editing product -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+            <h2>Mahsulotni tahrirlash</h2>
+            <form id="editForm">
+                <input type="hidden" id="editProductId" />
+                <label for="editName">Mahsulot nomi:</label>
+                <input type="text" id="editName" required placeholder="Mahsulot nomini kiriting" />
+                <label for="editPrice">Narxi (so'm):</label>
+                <input type="number" id="editPrice" required placeholder="0" min="0" />
+                <label for="editImage">Rasm yangilash (ixtiyoriy):</label>
+                <input type="file" id="editImage" accept="image/*" />
+                <button type="submit" class="btn accent">Saqlash</button>
+            </form>
+        </div>
+    </div>
+</main>
+
+<script>
+    const PRODUCT_API_URL = '/api/v1/admin/product/';
+    const ATTACHMENT_API_URL = '/api/v1/attachment/';
+    const FALLBACK_IMAGE = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="200">
+         <rect width="100%" height="100%" fill="#f3f4f6"/>
+         <text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#9ca3af" font-family="Arial" font-size="16">Rasm yo'q</text>
+       </svg>`
+    );
+
+    const productGrid = document.getElementById('productGrid');
+    const statusBox = document.getElementById('status');
+    const emptyMessage = document.getElementById('emptyMessage');
+    const searchInput = document.getElementById('search');
+    const addProductBtn = document.getElementById('addProductBtn');
+    const addFirstProduct = document.getElementById('addFirstProduct');
+    const editModal = document.getElementById('editModal');
+    const editForm = document.getElementById('editForm');
+    const editProductId = document.getElementById('editProductId');
+    const editName = document.getElementById('editName');
+    const editPrice = document.getElementById('editPrice');
+    const editImage = document.getElementById('editImage');
+    const pageTitle = document.getElementById('pageTitle');
+    const categoryInfo = document.getElementById('categoryInfo');
+
+    let products = [];
+    let currentCategoryId = '';
+    let currentCategoryName = '';
+
+    // Token olish funksiyasi
+    function getToken() {
+        return localStorage.getItem('token');
+    }
+
+    // Auth tekshirish
+    function checkAuth() {
+        const token = getToken();
+        if (!token) {
+            window.location.href = 'login.html';
+            return false;
+        }
+        return true;
+    }
+
+    // API so'rovlari uchun headers
+    function getAuthHeaders() {
+        const token = getToken();
+        return {
+            'Content-Type': 'application/json',
+            'Authorization': `${token}`
+        };
+    }
+
+    // FormData bilan ishlash uchun headers
+    function getAuthHeadersFormData() {
+        const token = getToken();
+        return {
+            'Authorization': `${token}`
+        };
+    }
+
+    function setStatusLoading(text = 'Yuklanmoqda...') {
+        statusBox.innerHTML = '<strong>' + text + '</strong>';
+    }
+    function setStatusError(text) {
+        statusBox.innerHTML = '<div style="color:red;">' + text + '</div>';
+    }
+    function setStatusSuccess(text) {
+        statusBox.innerHTML = '<div style="color:green;">' + text + '</div>';
+        setTimeout(() => { clearStatus(); }, 3000);
+    }
+    function clearStatus() { statusBox.innerHTML = ''; }
+
+    // URL parametrlarini o'qish
+    function getUrlParams() {
+        const urlParams = new URLSearchParams(window.location.search);
+        currentCategoryId = urlParams.get('categoryId') || '';
+        currentCategoryName = urlParams.get('categoryName') || 'Noma\'lum kategoriya';
+
+        // Sahifa sarlavhasini yangilash
+        pageTitle.textContent = currentCategoryName;
+        categoryInfo.textContent = `${currentCategoryName} kategoriyasidagi mahsulotlar`;
+    }
+
+    async function loadProducts() {
+        if (!checkAuth()) return;
+        if (!currentCategoryId) {
+            setStatusError('Kategoriya ID topilmadi. Sahifani toʻgʻri oching.');
+            return;
+        }
+
+        setStatusLoading('Mahsulotlar yuklanmoqda...');
+        productGrid.innerHTML = '';
+        emptyMessage.style.display = 'none';
+        addFirstProduct.style.display = 'none';
+
+        try {
+            const resp = await fetch(PRODUCT_API_URL + encodeURIComponent(currentCategoryId), {
+                headers: getAuthHeaders()
+            });
+
+            if (resp.status === 403) {
+                setStatusError('Ruxsat yo\'q. Iltimos, qaytadan kiring.');
+                setTimeout(() => window.location.href = 'login.html', 2000);
+                return;
+            }
+
+            if (!resp.ok) {
+                if (resp.status === 404) {
+                    products = [];
+                    renderProducts(products);
+                    setStatusSuccess('Bu kategoriyada hali mahsulotlar mavjud emas');
+                    return;
+                }
+                setStatusError('Server xatosi: ' + resp.status);
+                return;
+            }
+
+            const data = await resp.json();
+            products = Array.isArray(data) ? data : [];
+            renderProducts(products);
+            clearStatus();
+        } catch (err) {
+            setStatusError('Xatolik: ' + err.message);
+        }
+    }
+
+    function renderProducts(list) {
+        productGrid.innerHTML = '';
+
+        if (!Array.isArray(list) || list.length === 0) {
+            emptyMessage.style.display = 'block';
+            addFirstProduct.style.display = 'block';
+            return;
+        }
+
+        emptyMessage.style.display = 'none';
+        addFirstProduct.style.display = 'none';
+
+        list.forEach(item => {
+            const card = document.createElement('article');
+            card.className = 'card';
+            card.dataset.id = item.id;
+
+            const img = document.createElement('img');
+            img.alt = item.name || 'Mahsulot rasmi';
+            img.src = item.imageId ? ATTACHMENT_API_URL + encodeURIComponent(item.imageId) : FALLBACK_IMAGE;
+            img.onerror = function() { this.onerror = null; this.src = FALLBACK_IMAGE; };
+
+            const title = document.createElement('h3');
+            title.textContent = item.name || 'Nomaʼlum mahsulot';
+
+            const price = document.createElement('div');
+            price.className = 'price';
+            price.textContent = `${(item.price || 0).toLocaleString()} so'm`;
+
+            const actionsDiv = document.createElement('div');
+            actionsDiv.className = 'card-actions';
+
+            const editBtn = document.createElement('button');
+            editBtn.textContent = "Tahrirlash";
+            editBtn.className = "btn accent";
+            editBtn.onclick = (e) => {
+                e.stopPropagation();
+                openEditModal(item);
+            };
+
+            const delBtn = document.createElement('button');
+            delBtn.textContent = "O'chirish";
+            delBtn.className = "btn danger";
+            delBtn.onclick = async (e) => {
+                e.stopPropagation();
+                if (confirm(`"${item.name}" mahsulotini o'chirishni xohlaysizmi?`)) {
+                    await deleteProduct(item.id, card);
+                }
+            };
+
+            actionsDiv.appendChild(editBtn);
+            actionsDiv.appendChild(delBtn);
+
+            card.appendChild(img);
+            card.appendChild(title);
+            card.appendChild(price);
+            card.appendChild(actionsDiv);
+            productGrid.appendChild(card);
+        });
+    }
+
+    async function deleteProduct(productId, cardElement) {
+        try {
+            setStatusLoading('O\'chirilmoqda...');
+            const resp = await fetch(PRODUCT_API_URL + encodeURIComponent(productId), {
+                method: 'DELETE',
+                headers: getAuthHeaders()
+            });
+
+            if (resp.status === 403) {
+                setStatusError('Ruxsat yo\'q. Iltimos, qaytadan kiring.');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            if (resp.ok) {
+                cardElement.remove();
+                products = products.filter(p => p.id !== productId);
+                if (products.length === 0) {
+                    emptyMessage.style.display = 'block';
+                    addFirstProduct.style.display = 'block';
+                }
+                setStatusSuccess('Mahsulot muvaffaqiyatli o\'chirildi');
+            } else {
+                setStatusError('O\'chirishda xatolik: ' + resp.status);
+            }
+        } catch (err) {
+            setStatusError('Xatolik: ' + err.message);
+        }
+    }
+
+    function openEditModal(product) {
+        editProductId.value = product.id;
+        editName.value = product.name || '';
+        editPrice.value = product.price || '';
+        editImage.value = '';
+        editModal.style.display = 'flex';
+    }
+
+    function closeModal() {
+        editModal.style.display = 'none';
+        editForm.reset();
+    }
+
+    editForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!checkAuth()) return;
+
+        const productId = editProductId.value;
+        const formData = new FormData();
+        formData.append('name', editName.value);
+        formData.append('price', editPrice.value);
+        if (editImage.files[0]) {
+            formData.append('image', editImage.files[0]);
+        }
+
+        try {
+            setStatusLoading('Saqlanmoqda...');
+            const resp = await fetch(PRODUCT_API_URL + encodeURIComponent(productId), {
+                method: 'PUT',
+                headers: getAuthHeadersFormData(),
+                body: formData
+            });
+
+            if (resp.status === 403) {
+                setStatusError('Ruxsat yo\'q. Iltimos, qaytadan kiring.');
+                setTimeout(() => window.location.href = 'login.html', 2000);
+                return;
+            }
+
+            if (!resp.ok) {
+                setStatusError('Saqlashda xatolik: ' + resp.status);
+                return;
+            }
+
+            const updatedProduct = await resp.json();
+            products = products.map(p => p.id === productId ? updatedProduct : p);
+            renderProducts(products);
+            closeModal();
+            setStatusSuccess('Mahsulot muvaffaqiyatli yangilandi!');
+        } catch (err) {
+            setStatusError('Xatolik: ' + err.message);
+        }
+    });
+
+    // Qidiruv
+    searchInput.addEventListener('input', (e) => {
+        const q = e.target.value.trim().toLowerCase();
+        const filtered = products.filter(it =>
+            (it.name || '').toLowerCase().includes(q)
+        );
+        renderProducts(filtered);
+    });
+
+    // Mahsulot qo'shish tugmalari
+    addProductBtn.addEventListener('click', () => {
+        if (!checkAuth()) return;
+        window.location.href = `addProduct.html?categoryId=${encodeURIComponent(currentCategoryId)}&categoryName=${encodeURIComponent(currentCategoryName)}`;
+    });
+
+    addFirstProduct.addEventListener('click', () => {
+        if (!checkAuth()) return;
+        window.location.href = `addProduct.html?categoryId=${encodeURIComponent(currentCategoryId)}&categoryName=${encodeURIComponent(currentCategoryName)}`;
+    });
+
+    // Modalni yopish
+    window.addEventListener('click', (e) => {
+        if (e.target === editModal) closeModal();
+    });
+
+    // Sahifa yuklanganda
+    window.addEventListener('DOMContentLoaded', () => {
+        if (!checkAuth()) return;
+        getUrlParams();
+        loadProducts();
+    });
+</script>
+</body>
+</html>

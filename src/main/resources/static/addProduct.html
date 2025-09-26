@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="uz">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Yangi mahsulot qo‘shish</title>
+  <style>
+    :root{
+      --bg:#f6f7fb;
+      --card:#ffffff;
+      --accent:#0b74de;
+      --muted:#6b7280;
+    }
+    body{ margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;
+      background:var(--bg); color:#111827; }
+    header{ background:linear-gradient(90deg,var(--accent),#3aa0ff); color:white;
+      padding:18px; text-align:center; }
+    header h1{ margin:0; font-size:20px; }
+    .container{ max-width:900px; margin:20px auto; padding:16px; }
+
+    .formBox{ background:white; padding:16px; border-radius:12px; box-shadow:0 1px 4px rgba(0,0,0,0.05); margin-bottom:20px; }
+    .formBox label{ display:block; margin-bottom:6px; font-weight:600; }
+    .formBox input{ width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:12px; }
+    .formBox button{ background:var(--accent); color:white; border:none; padding:10px 14px; border-radius:8px; cursor:pointer; font-weight:600; }
+    .formBox button:hover{ opacity:0.9; }
+    .backBtn{ background:#6b7280; }
+    .backBtn:hover{ opacity:0.9; }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Yangi mahsulot qo‘shish</h1>
+</header>
+
+<main class="container">
+  <section class="formBox">
+    <form id="productForm">
+      <label for="prodName">Mahsulot nomi</label>
+      <input type="text" id="prodName" name="name" placeholder="Masalan: Osh" required />
+
+      <label for="prodPrice">Narxi (so‘m)</label>
+      <input type="number" id="prodPrice" name="price" placeholder="Masalan: 25000" required />
+
+      <label for="prodImage">Rasm yuklang</label>
+      <input type="file" id="prodImage" name="image" accept="image/*" required />
+
+      <button type="submit">Qo‘shish</button>
+      <button type="button" class="backBtn" onclick="window.location.href='products.html?categoryId=' + new URLSearchParams(window.location.search).get('categoryId')">Orqaga</button>
+    </form>
+    <div id="formStatus"></div>
+  </section>
+</main>
+
+<script>
+  const form = document.getElementById('productForm');
+  const formStatus = document.getElementById('formStatus');
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    formStatus.innerHTML = 'Yuborilmoqda...';
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const categoryId = urlParams.get('categoryId');
+
+    if (!categoryId) {
+      formStatus.innerHTML = '<span style="color:red;">Xatolik: Kategoriya ID topilmadi</span>';
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('name', document.getElementById('prodName').value);
+    formData.append('price', parseInt(document.getElementById('prodPrice').value));
+    formData.append('image', document.getElementById('prodImage').files[0]);
+
+    try {
+      const resp = await fetch(`/api/v1/admin/product/${categoryId}`, {
+        method: 'POST',
+        body: formData
+      });
+      if (!resp.ok) {
+        formStatus.innerHTML = '<span style="color:red;">Xatolik: ' + resp.status + '</span>';
+        return;
+      }
+      formStatus.innerHTML = '<span style="color:green;">Mahsulot qo‘shildi!</span>';
+      form.reset();
+      setTimeout(() => window.location.href = `products.html?categoryId=${categoryId}`, 1000);
+    } catch (err) {
+      formStatus.innerHTML = '<span style="color:red;">Xatolik: ' + err.message + '</span>';
+    }
+  });
+</script>
+</body>
+</html>
